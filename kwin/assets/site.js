@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded',function(){
   var position=cloneCount;
   var moving=false;
   var queuedMoves=0;
-  var paused=false;
+  var paused=reduceMotion.matches;
   var autoplay;
   var fallback;
   var suppressClick=false;
@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded',function(){
     track.style.transform='translate3d('+(-position*stepSize())+'px,0,0)';
   }
   function finish(){
+    if(!moving)return;
     window.clearTimeout(fallback);
     if(position<cloneCount)position+=count;
     else if(position>=cloneCount+count)position-=count;
@@ -51,13 +52,24 @@ document.addEventListener('DOMContentLoaded',function(){
   track.addEventListener('touchstart',function(event){touchStartX=event.changedTouches[0].clientX;},{passive:true});
   track.addEventListener('touchend',function(event){if(touchStartX===null)return;var delta=event.changedTouches[0].clientX-touchStartX;touchStartX=null;if(Math.abs(delta)>45){suppressClick=true;move(delta<0?1:-1);window.setTimeout(function(){suppressClick=false;},400);}},{passive:true});
   track.addEventListener('click',function(event){if(suppressClick){event.preventDefault();event.stopPropagation();suppressClick=false;}},true);
-  window.addEventListener('resize',function(){if(!moving)paint(false);},{passive:true});
+  window.addEventListener('resize',function(){if(moving)finish();else paint(false);},{passive:true});
   function updatePause(){if(!pause)return;pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Tiếp tục tự động phát':'Tạm dừng tự động phát');pause.setAttribute('aria-pressed',String(paused));}
   var prev=carousel.querySelector('.blog-carousel-prev');
   var next=carousel.querySelector('.blog-carousel-next');
   if(prev)prev.addEventListener('click',function(){move(-1);});
   if(next)next.addEventListener('click',function(){move(1);});
   if(pause)pause.addEventListener('click',function(){paused=!paused;updatePause();});
+  // Stop rotation when keyboard focus enters the carousel. Resume only on request.
+  carousel.addEventListener('focusin',function(event){
+    if(!carousel.contains(event.relatedTarget)&&event.target.matches(':focus-visible')){
+      paused=true;updatePause();
+    }
+  });
+  function onMotionChange(){
+    if(reduceMotion.matches){paused=true;updatePause();}
+  }
+  if(reduceMotion.addEventListener)reduceMotion.addEventListener('change',onMotionChange);
+  else if(reduceMotion.addListener)reduceMotion.addListener(onMotionChange);
   paint(false);
   autoplay=window.setInterval(function(){if(!paused&&!document.hidden)move(1);},4500);
   updatePause();
