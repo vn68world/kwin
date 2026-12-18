@@ -1,0 +1,6 @@
+# Word source documents
+*.[dD][oO][cC]
+*.[dD][oO][cC][xX]
+# Article sources
+/article/
+/articles/
