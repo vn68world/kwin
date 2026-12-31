@@ -4,3 +4,8 @@
 # Article sources
 /article/
 /articles/
+
+*.[dD][oO][cC]
+*.[dD][oO][cC][xX]
+article/
+articles/

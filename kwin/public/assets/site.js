@@ -108,3 +108,24 @@ document.addEventListener('DOMContentLoaded',function(){
   archive.after(nav);
   goTo(current,false);
 });
+
+// Open a collapsed FAQ when its table-of-contents link is followed.
+document.addEventListener('DOMContentLoaded', function () {
+  function revealFaq() {
+    var id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+    var target = id && document.getElementById(id);
+    if (target && target.matches('details.faq-item')) {
+      target.open = true;
+      target.scrollIntoView({block: 'start'});
+    }
+  }
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('.article-toc a[href^="#"]');
+    if (!link) return;
+    var target = document.getElementById(link.getAttribute('href').slice(1));
+    if (target && target.matches('details.faq-item')) target.open = true;
+  });
+  window.addEventListener('hashchange', revealFaq);
+  revealFaq();
+});
